@@ -53,20 +53,11 @@ if-else %{ [ -n "$DISPLAY" ] } %{
 			sync-terminal-bg
 		}
 
-		define-command -hidden tui-background -params 1 %{
-			# FOR: avoiding reseting term window when kak is opened in ncurses panel
-			evaluate-commands %sh{
-				case "$KAKTUI" in
-					'' ) echo $1 ;;
-					*  ) ;;
-				esac
-			}
+		# NOTE: env $KAKTUI avoids reseting term window when kak is opened in ncurses panel
+		if %{ [ -z "$KAKTUI" ] } %{
+			hook global ClientCreate .* sync-terminal-bg
+			hook global ClientClose  .* restore-terminal-bg
 		}
-
-		# hook global ClientCreate .* sync-terminal-bg
-		# hook global ClientClose  .* restore-terminal-bg
-		hook global ClientCreate .* %{ tui-background %{ sync-terminal-bg } }
-		hook global ClientClose  .* %{ tui-background %{ restore-terminal-bg } }
 	}
 
 
