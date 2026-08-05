@@ -44,7 +44,7 @@ if-else %{ [ -n "$DISPLAY" ] } %{
 
 				[ -n "$socket" ] &&
 				[ -n "$window" ] &&
-				alacritty msg  --socket "${socket}" config "$colors" --window-id "${window}"
+				alacritty msg  --socket "${socket}" config "${colors}" --window-id "${window}"
 			}
 		}
 
@@ -53,8 +53,19 @@ if-else %{ [ -n "$DISPLAY" ] } %{
 			sync-terminal-bg
 		}
 
-		hook global ClientCreate .* sync-terminal-bg
-		hook global ClientClose  .* restore-terminal-bg
+		define-command -hidden tui-background -params 1 %{
+			evaluate-commands %sh{
+				case "$kak_buffile" in
+					*.eml ) ;;  # FOR: avoid reseting aerc (term) window upon exiting compose (tab)
+					*     ) echo $1 ;;
+				esac
+			}
+		}
+
+		# hook global ClientCreate .* sync-terminal-bg
+		# hook global ClientClose  .* restore-terminal-bg
+		hook global ClientCreate .* %{ tui-background %{ sync-terminal-bg } }
+		hook global ClientClose  .* %{ tui-background %{ restore-terminal-bg } }
 	}
 
 
