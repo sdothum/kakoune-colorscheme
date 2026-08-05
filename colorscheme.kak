@@ -54,10 +54,11 @@ if-else %{ [ -n "$DISPLAY" ] } %{
 		}
 
 		define-command -hidden tui-background -params 1 %{
+			# FOR: avoiding reseting term window when kak is opened in ncurses panel
 			evaluate-commands %sh{
-				case "$kak_buffile" in
-					*.eml ) ;;  # FOR: avoid reseting aerc (term) window upon exiting compose (tab)
-					*     ) echo $1 ;;
+				case "$KAKTUI" in
+					'' ) echo $1 ;;
+					*  ) ;;
 				esac
 			}
 		}
